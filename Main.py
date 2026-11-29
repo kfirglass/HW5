@@ -40,6 +40,7 @@ class HeatTransfer(QWidget):
             spinbox.setValue(value)
             spinbox.setSuffix(suffix)
             spinbox.setMinimumWidth(110)
+            spinbox.setStyleSheet("background-color: lightgray; color: black;")
             if readonly:
                 spinbox.setReadOnly(True)
                 spinbox.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
@@ -67,7 +68,7 @@ class HeatTransfer(QWidget):
         top_layout.addWidget(self.left_slider)
         top_layout.addSpacing(12)
 
-        self.left_body_frame = make_body_frame("red")
+        self.left_body_frame = make_body_frame("rgb(255, 0, 0)")
         top_layout.addWidget(self.left_body_frame)
 
         center_top_layout = QVBoxLayout()
@@ -97,7 +98,7 @@ class HeatTransfer(QWidget):
 
         top_layout.addLayout(center_top_layout, 1)
 
-        self.right_body_frame = make_body_frame("black")
+        self.right_body_frame = make_body_frame("rgb(0, 0, 0)")
         top_layout.addWidget(self.right_body_frame)
         top_layout.addSpacing(12)
 
