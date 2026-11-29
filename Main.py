@@ -33,7 +33,7 @@ class HeatTransfer(QWidget):
         self.main_layout.setContentsMargins(20, 20, 20, 20)
         self.main_layout.setSpacing(20)
 
-        def make_spinbox(minimum, maximum, decimals, value, suffix, readonly=False):
+        def make_spinbox(minimum, maximum, decimals, value, suffix, readonly=False, step=1.0):
             spinbox = QDoubleSpinBox()
             spinbox.setRange(minimum, maximum)
             spinbox.setDecimals(decimals)
