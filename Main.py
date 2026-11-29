@@ -1,4 +1,5 @@
 import sys
+from AboutWindow import AboutWindow
 from GraphWindow import GraphWindow
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
@@ -23,6 +24,7 @@ class HeatTransfer(QWidget):
     def __init__(self):
         super().__init__()
         self.graph_window = None
+        self.about_window = None
         self.setupUI()
 
     def setupUI(self):
@@ -143,12 +145,12 @@ class HeatTransfer(QWidget):
 
         self.graphs_button = QPushButton("Graphs")
         self.graphs_button.setMinimumWidth(100)
+        self.graphs_button.clicked.connect(self.open_graph_window)
 
 
         self.about_button = QPushButton("About")
         self.about_button.setMinimumWidth(100)
-        self.graphs_button.clicked.connect(self.open_graph_window)
-
+        self.about_button.clicked.connect(self.open_about_window)
 
         center_buttons_layout.addWidget(self.start_button)
         center_buttons_layout.addWidget(self.graphs_button)
@@ -184,6 +186,13 @@ class HeatTransfer(QWidget):
         self.graph_window.show()
         self.graph_window.raise_()
         self.graph_window.activateWindow()
+        
+    def open_about_window(self):
+        if self.about_window is None:
+            self.about_window = AboutWindow()
+        self.about_window.show()
+        self.about_window.raise_()
+        self.about_window.activateWindow()    
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     window = HeatTransfer()
