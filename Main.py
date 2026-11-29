@@ -329,7 +329,7 @@ class HeatTransfer(QWidget):
 
         self.left_heater_spinbox.valueChanged.connect(self.update_heater_badges)
         self.right_heater_spinbox.valueChanged.connect(self.update_heater_badges)
-        self.conductivity_spinbox.valueChanged.connect(self.refresh_flux_display)
+        self.conductivity_spinbox.valueChanged.connect(lambda: self.refresh_flux_display())
 
         self.start_button.toggled.connect(self.start_stop_button_method)
         self.reset_button.clicked.connect(self.reset_simulation)

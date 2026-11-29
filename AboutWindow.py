@@ -40,7 +40,7 @@ class AboutWindow(QWidget):
         self.my_linkedin.setAlignment(Qt.AlignCenter)
         self.my_linkedin.setOpenExternalLinks(True)
 
-        github_html = '<a href="https://github.com/kfirglass?tab=repositories" style="color: #2980b9; text-decoration: none;">למאגר הקוד ב-GitHub</a>'
+        github_html = '<a href="https://github.com/kfirglass/HW5" style="color: #2980b9; text-decoration: none;">למאגר הקוד ב-GitHub</a>'
         self.my_github = QLabel(github_html, self)
         self.my_github.setGeometry(50, 420, 300, 30)
         self.my_github.setStyleSheet("font-size: 16px; font-weight: bold;")
