@@ -1,0 +1,181 @@
+import sys
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QAbstractSpinBox,
+    QApplication,
+    QDoubleSpinBox,
+    QFrame,
+    QGridLayout,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QSizePolicy,
+    QSlider,
+    QVBoxLayout,
+    QWidget,
+)
+
+
+class HeatTransfer(QWidget):
+    """Main window visual skeleton for the Heat Transfer application."""
+
+    def __init__(self):
+        super().__init__()
+        # add other window variables here
+        self.setupUI()
+
+    def setupUI(self):
+        """Build and arrange all widgets and layouts for the main window."""
+        self.setWindowTitle("Heat Transfer")
+
+        self.main_layout = QVBoxLayout(self)
+        self.main_layout.setContentsMargins(20, 20, 20, 20)
+        self.main_layout.setSpacing(20)
+
+        def make_spinbox(minimum, maximum, decimals, value, suffix, readonly=False):
+            spinbox = QDoubleSpinBox()
+            spinbox.setRange(minimum, maximum)
+            spinbox.setDecimals(decimals)
+            spinbox.setValue(value)
+            spinbox.setSuffix(suffix)
+            spinbox.setMinimumWidth(110)
+            if readonly:
+                spinbox.setReadOnly(True)
+                spinbox.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+                spinbox.setStyleSheet("background-color: lightgray;")
+            return spinbox
+
+        def make_body_frame(color):
+            frame = QFrame()
+            frame.setFixedSize(90, 180)
+            frame.setStyleSheet(f"background-color: {color}; border-radius: 12px;")
+            return frame
+
+        def make_temp_slider(initial_value):
+            slider = QSlider(Qt.Orientation.Vertical)
+            slider.setRange(0, 200)
+            slider.setValue(initial_value)
+            slider.setFixedHeight(180)
+            return slider
+
+        # Top section: sliders, body frames, conductivity control, connecting bar
+        top_layout = QHBoxLayout()
+        top_layout.setSpacing(0)
+
+        self.left_slider = make_temp_slider(200)
+        top_layout.addWidget(self.left_slider)
+        top_layout.addSpacing(12)
+
+        self.left_body_frame = make_body_frame("red")
+        top_layout.addWidget(self.left_body_frame)
+
+        center_top_layout = QVBoxLayout()
+        center_top_layout.setContentsMargins(0, 0, 0, 0)
+        center_top_layout.setSpacing(6)
+
+        self.conductivity_label = QLabel("Conductivity")
+        self.conductivity_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        center_top_layout.addWidget(self.conductivity_label)
+
+        self.conductivity_spinbox = make_spinbox(0.01, 100.00, 2, 1.00, " J/s°C")
+        center_top_layout.addWidget(
+            self.conductivity_spinbox, alignment=Qt.AlignmentFlag.AlignHCenter
+        )
+
+        center_top_layout.addSpacing(16)
+
+        self.connecting_bar = QFrame()
+        self.connecting_bar.setFixedHeight(20)
+        self.connecting_bar.setMinimumWidth(140)
+        self.connecting_bar.setSizePolicy(
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
+        )
+        self.connecting_bar.setStyleSheet("background-color: grey;")
+        center_top_layout.addWidget(self.connecting_bar)
+        center_top_layout.addStretch()
+
+        top_layout.addLayout(center_top_layout, 1)
+
+        self.right_body_frame = make_body_frame("black")
+        top_layout.addWidget(self.right_body_frame)
+        top_layout.addSpacing(12)
+
+        self.right_slider = make_temp_slider(0)
+        top_layout.addWidget(self.right_slider)
+
+        self.main_layout.addLayout(top_layout)
+
+        # Bottom section: 3 columns (Body 1 inputs, control buttons, Body 2 inputs)
+        bottom_layout = QHBoxLayout()
+        bottom_layout.setSpacing(20)
+
+        # Left column (Body 1 inputs: label left, widget right)
+        left_inputs_layout = QGridLayout()
+        self.left_temp_label = QLabel("Temp.")
+        self.left_temp_spinbox = make_spinbox(0.0, 200.0, 1, 200.0, " °C", readonly=True)
+        self.left_mass_label = QLabel("Mass")
+        self.left_mass_spinbox = make_spinbox(0.01, 1000.0, 2, 10.00, " kg")
+        self.left_hcap_label = QLabel("H. Cap.")
+        self.left_hcap_spinbox = make_spinbox(0.01, 100.0, 2, 0.40, " J/kg°C")
+
+        left_rows = [
+            (self.left_temp_label, self.left_temp_spinbox),
+            (self.left_mass_label, self.left_mass_spinbox),
+            (self.left_hcap_label, self.left_hcap_spinbox),
+        ]
+        for row, (label, spinbox) in enumerate(left_rows):
+            left_inputs_layout.addWidget(label, row, 0)
+            left_inputs_layout.addWidget(spinbox, row, 1)
+
+        # Center column (action buttons stacked vertically)
+        center_buttons_layout = QVBoxLayout()
+        center_buttons_layout.setSpacing(8)
+
+        self.start_button = QPushButton("Start")
+        self.start_button.setCheckable(True)
+        self.start_button.setStyleSheet(
+            "color: green; font-size: 14pt; font-weight: bold;"
+        )
+        self.start_button.setMinimumWidth(100)
+
+        self.graphs_button = QPushButton("Graphs")
+        self.graphs_button.setMinimumWidth(100)
+
+        self.about_button = QPushButton("About")
+        self.about_button.setMinimumWidth(100)
+
+        center_buttons_layout.addWidget(self.start_button)
+        center_buttons_layout.addWidget(self.graphs_button)
+        center_buttons_layout.addWidget(self.about_button)
+
+        # Right column (Body 2 inputs: widget left, label right)
+        right_inputs_layout = QGridLayout()
+        self.right_temp_spinbox = make_spinbox(0.0, 200.0, 1, 0.0, " °C", readonly=True)
+        self.right_temp_label = QLabel("Temp.")
+        self.right_mass_spinbox = make_spinbox(0.01, 1000.0, 2, 10.00, " kg")
+        self.right_mass_label = QLabel("Mass")
+        self.right_hcap_spinbox = make_spinbox(0.01, 100.0, 2, 0.40, " J/kg°C")
+        self.right_hcap_label = QLabel("H. Cap.")
+
+        right_rows = [
+            (self.right_temp_spinbox, self.right_temp_label),
+            (self.right_mass_spinbox, self.right_mass_label),
+            (self.right_hcap_spinbox, self.right_hcap_label),
+        ]
+        for row, (spinbox, label) in enumerate(right_rows):
+            right_inputs_layout.addWidget(spinbox, row, 0)
+            right_inputs_layout.addWidget(label, row, 1)
+
+        bottom_layout.addLayout(left_inputs_layout)
+        bottom_layout.addLayout(center_buttons_layout)
+        bottom_layout.addLayout(right_inputs_layout)
+
+        self.main_layout.addLayout(bottom_layout)
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    window = HeatTransfer()
+    window.show()
+    sys.exit(app.exec())
