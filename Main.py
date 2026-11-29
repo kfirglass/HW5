@@ -1,4 +1,5 @@
 import sys
+from body import Body
 from AboutWindow import AboutWindow
 from GraphWindow import GraphWindow
 from PySide6.QtCore import Qt
@@ -186,7 +187,7 @@ class HeatTransfer(QWidget):
         self.graph_window.show()
         self.graph_window.raise_()
         self.graph_window.activateWindow()
-        
+
     def open_about_window(self):
         if self.about_window is None:
             self.about_window = AboutWindow()
