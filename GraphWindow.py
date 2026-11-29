@@ -8,12 +8,21 @@ from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
     QFileDialog,
+    QFrame,
     QHBoxLayout,
+    QLabel,
     QMessageBox,
     QPushButton,
     QVBoxLayout,
     QWidget,
 )
+
+
+def load_stylesheet(widget: QWidget):
+    qss_path = os.path.join(os.path.dirname(__file__), "style.qss")
+    if os.path.exists(qss_path):
+        with open(qss_path, encoding="utf-8") as f:
+            widget.setStyleSheet(f.read())
 
 
 class GraphWindow(QWidget):
@@ -23,58 +32,75 @@ class GraphWindow(QWidget):
         super().__init__()
         self.main_window = main_window
         self.setupUI()
+        load_stylesheet(self)
 
     def setupUI(self):
-        """Build and arrange the Matplotlib canvas and control panel."""
-        self.setWindowTitle("Graph Window")
+        self.setWindowTitle("Graph Window - Heat Transfer")
+        self.setMinimumSize(680, 440)
 
         self.main_layout = QHBoxLayout(self)
-        self.main_layout.setContentsMargins(15, 15, 15, 15)
-        self.main_layout.setSpacing(15)
+        self.main_layout.setContentsMargins(16, 16, 16, 16)
+        self.main_layout.setSpacing(14)
 
-        # Left side: Matplotlib graph area
-        self.figure = Figure(layout="constrained")
+        # Left Card: Matplotlib Canvas
+        graph_card = QFrame()
+        graph_card.setObjectName("card")
+        graph_layout = QVBoxLayout(graph_card)
+        graph_layout.setContentsMargins(12, 12, 12, 12)
+
+        self.figure = Figure(layout="constrained", facecolor="#1e293b")
         self.ax = self.figure.add_subplot(111)
         self.style_axes()
 
         self.canvas = FigureCanvasQTAgg(self.figure)
-        self.canvas.setMinimumSize(400, 350)
-        self.main_layout.addWidget(self.canvas, 1)
+        self.canvas.setMinimumSize(440, 360)
+        graph_layout.addWidget(self.canvas)
+        self.main_layout.addWidget(graph_card, 1)
 
-        # Right side: controls stacked vertically, aligned to the top
-        controls_layout = QVBoxLayout()
+        # Right Card: Controls
+        controls_card = QFrame()
+        controls_card.setObjectName("card")
+        controls_layout = QVBoxLayout(controls_card)
+        controls_layout.setContentsMargins(14, 14, 14, 14)
         controls_layout.setSpacing(10)
 
+        title = QLabel("Plot Controls")
+        title.setObjectName("card_title")
+        controls_layout.addWidget(title)
+
         self.body_selector = QComboBox()
-        self.body_selector.addItems(["Body 1", "Body 2"])
-        self.body_selector.setMinimumWidth(140)
-        self.body_selector.setMinimumHeight(30)
+        self.body_selector.addItems(["Body 1", "Body 2", "Both Bodies"])
+        self.body_selector.setMinimumWidth(150)
         controls_layout.addWidget(self.body_selector)
 
         self.draw_button = QPushButton("Draw")
+        self.draw_button.setObjectName("primary_button")
         self.clear_button = QPushButton("Clear")
         self.export_button = QPushButton("Export to CSV")
 
         for button in (self.draw_button, self.clear_button, self.export_button):
-            button.setMinimumWidth(140)
-            button.setMinimumHeight(32)
+            button.setMinimumWidth(150)
             controls_layout.addWidget(button)
 
         controls_layout.addStretch()
-        self.main_layout.addLayout(controls_layout)
+        self.main_layout.addWidget(controls_card)
 
-        # Connect buttons to methods
         self.draw_button.clicked.connect(self.draw_graph)
         self.clear_button.clicked.connect(self.clear_graph)
         self.export_button.clicked.connect(self.export_to_csv)
 
     def style_axes(self):
-        """Style the Matplotlib axes consistently."""
-        self.ax.set_xlabel("Time (s)")
-        self.ax.set_ylabel("Temperature (°C)")
+        """Apply dark dashboard theme styling to Matplotlib axes."""
+        self.ax.set_facecolor("#0f172a")
+        self.ax.set_title("Temperature vs. Time", color="#f8fafc", fontsize=11, pad=10)
+        self.ax.set_xlabel("Time (s)", color="#cbd5e1")
+        self.ax.set_ylabel("Temperature (°C)", color="#cbd5e1")
+        self.ax.tick_params(colors="#94a3b8")
         self.ax.spines["top"].set_visible(False)
         self.ax.spines["right"].set_visible(False)
-        self.ax.grid(True, linestyle="--", alpha=0.4)
+        self.ax.spines["bottom"].set_color("#475569")
+        self.ax.spines["left"].set_color("#475569")
+        self.ax.grid(True, linestyle="--", alpha=0.25, color="#94a3b8")
 
     def draw_graph(self):
         if self.main_window is None or not self.main_window.time_history:
@@ -85,27 +111,29 @@ class GraphWindow(QWidget):
             )
             return
 
-        selected_body = self.body_selector.currentText()
-        time_data = self.main_window.time_history
+        selected = self.body_selector.currentText()
+        t = self.main_window.time_history
 
-        if selected_body == "Body 1":
+        if selected in ("Body 1", "Both Bodies"):
             self.ax.plot(
-                time_data,
+                t,
                 self.main_window.body1_temp_history,
-                color="red",
-                linewidth=2,
+                color="#f87171",
+                linewidth=2.3,
                 label="Body 1",
             )
-        else:
+        if selected in ("Body 2", "Both Bodies"):
             self.ax.plot(
-                time_data,
+                t,
                 self.main_window.body2_temp_history,
-                color="blue",
-                linewidth=2,
+                color="#38bdf8",
+                linewidth=2.3,
                 label="Body 2",
             )
 
-        self.ax.legend()
+        legend = self.ax.legend(facecolor="#1e293b", edgecolor="#475569")
+        for text in legend.get_texts():
+            text.set_color("#f8fafc")
         self.canvas.draw()
 
     def clear_graph(self):
