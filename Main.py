@@ -1,5 +1,5 @@
 import sys
-
+from GraphWindow import GraphWindow
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QAbstractSpinBox,
@@ -22,7 +22,7 @@ class HeatTransfer(QWidget):
 
     def __init__(self):
         super().__init__()
-        # add other window variables here
+        self.graph_window = None
         self.setupUI()
 
     def setupUI(self):
@@ -33,6 +33,7 @@ class HeatTransfer(QWidget):
         self.main_layout.setContentsMargins(20, 20, 20, 20)
         self.main_layout.setSpacing(20)
 
+        
         def make_spinbox(minimum, maximum, decimals, value, suffix, readonly=False, step=1.0):
             spinbox = QDoubleSpinBox()
             spinbox.setRange(minimum, maximum)
@@ -143,8 +144,11 @@ class HeatTransfer(QWidget):
         self.graphs_button = QPushButton("Graphs")
         self.graphs_button.setMinimumWidth(100)
 
+
         self.about_button = QPushButton("About")
         self.about_button.setMinimumWidth(100)
+        self.graphs_button.clicked.connect(self.open_graph_window)
+
 
         center_buttons_layout.addWidget(self.start_button)
         center_buttons_layout.addWidget(self.graphs_button)
@@ -174,7 +178,12 @@ class HeatTransfer(QWidget):
 
         self.main_layout.addLayout(bottom_layout)
 
-
+    def open_graph_window(self):
+        if self.graph_window is None:
+            self.graph_window = GraphWindow(self)
+        self.graph_window.show()
+        self.graph_window.raise_()
+        self.graph_window.activateWindow()
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     window = HeatTransfer()
