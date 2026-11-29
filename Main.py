@@ -37,14 +37,14 @@ class HeatTransfer(QWidget):
             spinbox = QDoubleSpinBox()
             spinbox.setRange(minimum, maximum)
             spinbox.setDecimals(decimals)
+            spinbox.setSingleStep(step)
             spinbox.setValue(value)
             spinbox.setSuffix(suffix)
             spinbox.setMinimumWidth(110)
-            spinbox.setStyleSheet("background-color: lightgray; color: black;")
             if readonly:
                 spinbox.setReadOnly(True)
                 spinbox.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
-                spinbox.setStyleSheet("background-color: lightgray;")
+                spinbox.setStyleSheet("background-color: lightgray; color: black;")
             return spinbox
 
         def make_body_frame(color):
